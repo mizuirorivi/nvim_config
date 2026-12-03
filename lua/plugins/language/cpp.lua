@@ -11,8 +11,12 @@ vim.lsp.config('clangd', {
     "--fallback-style=llvm"
   },
   filetypes = { "c", "cpp", "cc" },
-  root_dir = function(fname)
-    return vim.fs.root(fname, { "compile_commands.json", "compile_flags.txt", ".git" })
+  -- Neovim 0.12: root_dir receives (bufnr, on_dir) and must call on_dir().
+  root_dir = function(bufnr, on_dir)
+    local root = vim.fs.root(bufnr, { "compile_commands.json", "compile_flags.txt", ".git" })
+    if root then
+      on_dir(root)
+    end
   end,
   on_attach = on_attach,
 })

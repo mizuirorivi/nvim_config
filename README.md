@@ -21,6 +21,8 @@ This config ships two profiles:
 - **light**: editing-focused minimal set for small machines (e.g. 8 GB RAM).
   fzf-lua, nvim-tree, autopairs, surround, undotree, which-key, toggleterm,
   gruvbox, airline.
+  Tab pages (`<leader>t...` / bare `ta`…`tu`, airline tabline) and the
+  `space w` / `\w` window picker (nvim-window) are included.
   No LSP, treesitter, telescope, cmp, AI, denops.
 
 ### selecting a profile

@@ -100,4 +100,67 @@ function M.unique_tabs()
   vim.notify(msg, vim.log.levels.INFO)
 end
 
+-- light プロファイル用のタブ操作一式（キーマップ / コマンド）を登録する。
+-- full プロファイルは plugins/tabby.lua が同じ操作を独自に登録しているため、
+-- setup() は light からのみ呼び、二重登録を避ける。
+function M.setup()
+  -- 新規タブ。tabnew 中に走る autocmd（rooter / nvim-tree など）で cwd が
+  -- 変わっても、作成前の cwd に戻す。
+  _G.tabcreate = function()
+    local cwd = vim.fn.getcwd()
+    vim.cmd('tabnew')
+    vim.schedule(function()
+      vim.api.nvim_set_current_dir(cwd)
+    end)
+  end
+
+  _G.duplicate_current_window_in_new_tab = function()
+    local current_buf = vim.api.nvim_get_current_buf()
+    vim.cmd('tabnew')
+    vim.api.nvim_set_current_buf(current_buf)
+  end
+
+  local function map(lhs, rhs, desc)
+    vim.keymap.set('n', lhs, rhs, { noremap = true, silent = true, desc = desc })
+  end
+
+  -- <leader>t 系（full プロファイルの plugins/tabby.lua と同じ操作）
+  map('<leader>ta', function() _G.tabcreate() end, 'New Tab')
+  map('<leader>te', ':tabedit ', 'Edit Tab')
+  map('<leader>tc', ':tabclose<CR>', 'Close Tab')
+  map('<leader>tn', ':tabnext<CR>', 'Next Tab')
+  map('<leader>tp', ':tabprevious<CR>', 'Previous Tab')
+  map('<leader>tmp', ':-tabmove<CR>', 'Move Tab Left')
+  map('<leader>tmn', ':+tabmove<CR>', 'Move Tab Right')
+  map('<leader>tw', '<C-W>T', 'Move Window to New Tab')
+  map('<leader>td', function() _G.duplicate_current_window_in_new_tab() end, 'Duplicate Window in New Tab')
+  map('<leader>tl', function() M.switch_tab() end, 'Switch Tab')
+  map('<leader>tu', function() M.unique_tabs() end, 'Unique Tabs')
+
+  -- full プロファイルと同じ裸キーも使えるようにする
+  map('ta', function() _G.tabcreate() end, 'New Tab')
+  map('te', ':tabedit ', 'Edit Tab')
+  map('tc', ':tabclose<CR>', 'Close Tab')
+  map('tn', ':tabnext<CR>', 'Next Tab')
+  map('tp', ':tabprevious<CR>', 'Previous Tab')
+  map('tmp', ':-tabmove<CR>', 'Move Tab Left')
+  map('tmn', ':+tabmove<CR>', 'Move Tab Right')
+  map('tw', '<C-W>T', 'Move Window to New Tab')
+  map('td', function() _G.duplicate_current_window_in_new_tab() end, 'Duplicate Window in New Tab')
+  map('tl', function() M.switch_tab() end, 'Switch Tab')
+  map('tu', function() M.unique_tabs() end, 'Unique Tabs')
+
+  if vim.fn.exists(':TabUnique') == 0 then
+    vim.api.nvim_create_user_command('TabUnique', function()
+      M.unique_tabs()
+    end, { desc = 'Close duplicate tabs (save modified buffers first)' })
+  end
+
+  -- which-key があれば <leader>t をグループとして表示する。
+  local ok, wk = pcall(require, 'which-key')
+  if ok then
+    wk.add({ { '<leader>t', group = 'Tabs/Windows' } })
+  end
+end
+
 return M

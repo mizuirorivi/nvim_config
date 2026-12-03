@@ -15,6 +15,14 @@
 vim.g.loaded_netrw = 1
 vim.g.loaded_netrwPlugin = 1
 
+-- Airline's built-in tabline (no extra plugin). Shows tab pages only when
+-- there is more than one, so single-tab editing looks unchanged.
+vim.g['airline#extensions#tabline#enabled'] = 1
+vim.g['airline#extensions#tabline#show_buffers'] = 0
+vim.g['airline#extensions#tabline#show_splits'] = 0
+vim.g['airline#extensions#tabline#show_tabs'] = 1
+vim.g['airline#extensions#tabline#formatter'] = 'unique_tail'
+
 -- Bootstrap lazy.nvim (shared install location and helper with the full profile).
 require("usermod.lazy_bootstrap").ensure()
 
@@ -62,6 +70,14 @@ require("lazy").setup({
     "mbbill/undotree",
     lazy = false,
     config = function() require("plugins.undotree") end,
+  },
+
+  -- Window picker (same plugin as the full profile). Lazy-loaded on the first
+  -- `require('nvim-window')`, so it costs nothing at startup.
+  {
+    "yorickpeterse/nvim-window",
+    url = "https://gitlab.com/yorickpeterse/nvim-window.git",
+    module = "nvim-window",
   },
 
   -- Keymap menu (space) + keymap search. Light variant of

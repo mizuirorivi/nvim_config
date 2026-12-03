@@ -1,3 +1,7 @@
 template/
 .profile
 lazy-lock-light.json
+
+# OpenWolf (global)
+.ai/
+.wolf

@@ -74,6 +74,15 @@ function M:my_notify(message, level, opts)
     vim.schedule(function()
       vim.notify(tostring(message), level, { title = title })
     end)
+    -- No nvim-notify (light profile): still keep the entry so `space fn` can
+    -- review it. Inserted synchronously like the notify branch above.
+    table.insert(_G.saved_notifications, {
+      message = message,
+      level = level,
+      title = title,
+      time = os.time(),
+      notify = self
+    })
   end
 end
 
@@ -132,6 +141,43 @@ function M.show_saved_notifications()
         return true
       end,
     }):find()
+  end)
+end
+
+-- fzf-lua variant used by the light profile (no telescope available). Reads
+-- the same `_G.saved_notifications` list and re-displays the selected entry.
+function M.show_saved_notifications_fzf()
+  vim.schedule(function()
+    _G.saved_notifications = sort_and_remove_duplicates(_G.saved_notifications)
+    if #_G.saved_notifications == 0 then
+      vim.notify("No saved notifications", vim.log.levels.INFO)
+      return
+    end
+
+    local entries = {}
+    for i, n in ipairs(_G.saved_notifications) do
+      entries[i] = string.format("[%s] %s", tostring(n.title or ""), tostring(n.message or ""))
+    end
+
+    require("fzf-lua").fzf_exec(entries, {
+      prompt = "Notifications> ",
+      previewer = false,
+      winopts = { title = "Saved Notifications", title_flags = false },
+      actions = {
+        ["default"] = function(selected)
+          local choice = selected and selected[1]
+          for i, entry in ipairs(entries) do
+            if entry == choice then
+              local n = _G.saved_notifications[i]
+              if n and n.notify and n.notify.my_notify then
+                n.notify:my_notify(n.message, n.level, { title = n.title, timeout = 10 })
+              end
+              break
+            end
+          end
+        end,
+      },
+    })
   end)
 end
 

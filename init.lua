@@ -77,7 +77,7 @@ if profile.is_light then
   local requirePath = require("usermod.require_path").requirePath
   requirePath('user_config')
   requirePath('colorscheme')
-  require('usermod.tab_switcher')
+  require('usermod.tab_switcher').setup()
   require('usermod.split')
   require('usermod.buffers')
   require('usermod.pasteimage')

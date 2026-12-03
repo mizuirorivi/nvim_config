@@ -11,9 +11,13 @@
 
   -- ts_ls specific config
   vim.lsp.config('ts_ls', {
-    filetypes = { "typescript", "typescriptreact", "typescript.tsx" },
-    root_dir = function(fname)
-      return vim.fs.root(fname, { "package.json", "tsconfig.json", "jsconfig.json", ".git" })
+    filetypes = { "typescript", "typescriptreact", "javascript", "javascriptreact" },
+    -- Neovim 0.12: root_dir receives (bufnr, on_dir) and must call on_dir().
+    root_dir = function(bufnr, on_dir)
+      local root = vim.fs.root(bufnr, { "package.json", "tsconfig.json", "jsconfig.json", ".git" })
+      if root then
+        on_dir(root)
+      end
     end,
   })
 
